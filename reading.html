@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Practice - Global Success 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Sans+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Source Sans Pro', sans-serif; }
+        .passage-text { 
+            line-height: 1.8; 
+            font-size: 1.1rem;
+            text-align: justify;
+        }
+        .highlight { 
+            background: linear-gradient(120deg, #fef3c7 0%, #fde68a 100%);
+            padding: 2px 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .highlight:hover {
+            background: linear-gradient(120deg, #fcd34d 0%, #f59e0b 100%);
+            transform: scale(1.02);
+        }
+        .question-card { 
+            transition: all 0.3s ease; 
+            border-left: 4px solid #3b82f6;
+        }
+        .question-card:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1); 
+        }
+        .cloze-blank {
+            border-bottom: 2px dashed #6b7280;
+            min-width: 120px;
+            display: inline-block;
+            text-align: center;
+            padding: 0 8px;
+            margin: 0 4px;
+            background: #f3f4f6;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .cloze-option {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .cloze-option:hover {
+            background: #dbeafe;
+            transform: scale(1.02);
+        }
+        .cloze-selected {
+            background: #3b82f6 !important;
+            color: white !important;
+        }
+        .correct { background: #10b981; color: white; }
+        .incorrect { background: #ef4444; color: white; }
+        .timer-display {
+            font-family: 'Inter', monospace;
+            font-weight: 600;
+        }
+        .reading-progress {
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="text-2xl font-bold text-blue-800">📚 Global Success 10</div>
+                    <div class="hidden md:block text-sm text-gray-600">Reading Practice</div>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <a href="index.html" class="text-gray-600 hover:text-blue-600 transition-colors">Dashboard</a>
+                    <a href="vocabulary.html" class="text-gray-600 hover:text-blue-600 transition-colors">Vocabulary</a>
+                    <a href="grammar.html" class="text-gray-600 hover:text-blue-600 transition-colors">Grammar</a>
+                    <a href="reading.html" class="text-blue-600 font-medium">Reading</a>
+                    <a href="listening.html" class="text-gray-600 hover:text-blue-600 transition-colors">Listening</a>
+                    <a href="quiz.html" class="text-gray-600 hover:text-blue-600 transition-colors">Quiz</a>
+                    <a href="chatbot.html" class="text-gray-600 hover:text-blue-600 transition-colors">AI Assistant</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <section class="bg-gradient-to-r from-purple-600 to-blue-600 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center text-white">
+                <h1 class="text-4xl font-bold mb-4">Reading Practice</h1>
+                <p class="text-xl text-purple-100 mb-6">Improve comprehension with TOEFL-style passages and interactive exercises</p>
+                <div class="flex justify-center items-center space-x-8 text-sm">
+                    <div class="flex items-center">
+                        <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full mr-2">📖</span>
+                        <span>Unit <span id="current-unit">1</span>: <span id="current-unit-title">Family Life</span></span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full mr-2">📝</span>
+                        <span>Passage <span id="current-passage">1</span> of <span id="total-passages">4</span></span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full mr-2">⏱️</span>
+                        <span class="timer-display" id="reading-timer">00:00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Reading Progress -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-gray-700">Reading Progress</span>
+                <span class="text-sm text-gray-500" id="progress-text">0% complete</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="reading-progress bg-gradient-to-r from-purple-500 to-blue-500 h-2 rounded-full" style="width: 0%" id="reading-progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Passage Section -->
+            <div class="lg:col-span-2">
+                <!-- Passage Header -->
+                <div class="bg-white rounded-xl p-6 border border-gray-200 mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2" id="passage-title">Modern Family Dynamics</h2>
+                    <div class="flex items-center text-sm text-gray-600 space-x-6">
+                        <span>📊 TOEFL-style Reading</span>
+                        <span>📄 <span id="word-count">450</span> words</span>
+                        <span>⏰ ~5 minutes</span>
+                        <span>🎯 <span id="question-count">7</span> questions</span>
+                    </div>
+                </div>
+
+                <!-- Passage Content -->
+                <div class="bg-white rounded-xl p-8 border border-gray-200 mb-6" id="passage-container">
+                    <div class="passage-text text-gray-800 leading-relaxed" id="passage-text">
+                        <!-- Passage content will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Reading Tools -->
+                <div class="bg-white rounded-xl p-6 border border-gray-200 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Reading Tools</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <button onclick="toggleHighlights()" class="bg-blue-100 hover:bg-blue-200 text-blue-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            🖍️ Highlight
+                        </button>
+                        <button onclick="showVocabulary()" class="bg-green-100 hover:bg-green-200 text-green-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            📚 Vocabulary
+                        </button>
+                        <button onclick="toggleTimer()" class="bg-purple-100 hover:bg-purple-200 text-purple-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            ⏱️ Timer
+                        </button>
+                        <button onclick="showTranscript()" class="bg-orange-100 hover:bg-orange-200 text-orange-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                            📄 Transcript
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Questions Sidebar -->
+            <div class="space-y-6">
+                <!-- Question Navigation -->
+                <div class="bg-white rounded-xl p-6 border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Questions</h3>
+                    <div class="grid grid-cols-3 gap-2" id="question-navigation">
+                        <!-- Question numbers will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Current Question -->
+                <div class="bg-white rounded-xl p-6 border border-gray-200 question-card" id="question-card">
+                    <div class="mb-4">
+                        <div class="text-sm text-gray-600 mb-2">Question <span id="current-question-num">1</span></div>
+                        <div class="text-gray-800 font-medium" id="question-text">
+                            What is the main idea of the passage?
+                        </div>
+                    </div>
+
+                    <!-- Multiple Choice Options -->
+                    <div class="space-y-3" id="question-options">
+                        <!-- Options will be populated by JavaScript -->
+                    </div>
+
+                    <!-- Cloze Test Options (hidden by default) -->
+                    <div class="hidden space-y-2" id="cloze-options">
+                        <div class="text-sm text-gray-600 mb-2">Choose the best word for each blank:</div>
+                        <div class="grid grid-cols-1 gap-2" id="cloze-word-options">
+                            <!-- Cloze options will be populated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <!-- Question Controls -->
+                    <div class="flex justify-between items-center mt-6">
+                        <button onclick="previousQuestion()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors" id="prev-btn">
+                            ← Previous
+                        </button>
+                        <div class="flex space-x-2">
+                            <button onclick="showHint()" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-700 px-3 py-2 rounded-lg text-sm transition-colors">
+                                💡
+                            </button>
+                            <button onclick="checkAnswer()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors" id="check-btn">
+                                Check
+                            </button>
+                        </div>
+                        <button onclick="nextQuestion()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors" id="next-btn">
+                            Next →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Summary -->
+                <div class="bg-white rounded-xl p-6 border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Progress</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Answered:</span>
+                            <span class="font-semibold" id="answered-count">0/7</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Correct:</span>
+                            <span class="font-semibold text-green-600" id="correct-count">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Time:</span>
+                            <span class="font-semibold timer-display" id="session-time">00:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reading Tips -->
+                <div class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-6 border border-blue-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">📖 Reading Tips</h3>
+                    <div class="space-y-3 text-sm text-gray-700">
+                        <div class="flex items-start space-x-2">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>Read the questions first to know what to look for</span>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>Skim the passage for main ideas before detailed reading</span>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>Highlight important information as you read</span>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>Check your answers before moving to the next question</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vocabulary Modal -->
+    <div id="vocabulary-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 max-h-96 overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-xl font-bold text-gray-800">Vocabulary Helper</h2>
+                <button onclick="closeVocabularyModal()" class="text-gray-500 hover:text-gray-700">✕</button>
+            </div>
+            <div id="vocabulary-content">
+                <!-- Vocabulary content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div id="results-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-lg w-full mx-4">
+            <div class="text-center">
+                <div class="text-6xl mb-4" id="results-icon">🎉</div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Reading Complete!</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-blue-600" id="final-score">85%</div>
+                        <div class="text-gray-600">Score</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-green-600" id="correct-answers">6</div>
+                        <div class="text-gray-600">Correct</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-purple-600" id="time-spent">4:32</div>
+                        <div class="text-gray-600">Time</div>
+                    </div>
+                </div>
+                <div class="flex justify-center space-x-4">
+                    <button onclick="retryPassage()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                        Try Again
+                    </button>
+                    <button onclick="nextPassage()" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                        Next Passage
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="reading.js"></script>
+</body>
+</html>

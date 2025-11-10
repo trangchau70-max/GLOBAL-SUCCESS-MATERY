@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Practice - Global Success 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Sans+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Source Sans Pro', sans-serif; }
+        .lesson-card { transition: all 0.3s ease; }
+        .lesson-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.1); }
+        .exercise-option { transition: all 0.2s ease; }
+        .exercise-option:hover { transform: scale(1.02); }
+        .correct-answer { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+        .incorrect-answer { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .progress-ring { transform: rotate(-90deg); }
+        .grammar-rule { border-left: 4px solid #3b82f6; }
+        .expandable-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+        .expandable-content.expanded { max-height: 1000px; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="text-2xl font-bold text-blue-800">📚 Global Success 10</div>
+                    <div class="hidden md:block text-sm text-gray-600">Grammar Practice</div>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <a href="index.html" class="text-gray-600 hover:text-blue-600 transition-colors">Dashboard</a>
+                    <a href="vocabulary.html" class="text-gray-600 hover:text-blue-600 transition-colors">Vocabulary</a>
+                    <a href="grammar.html" class="text-blue-600 font-medium">Grammar</a>
+                    <a href="reading.html" class="text-gray-600 hover:text-blue-600 transition-colors">Reading</a>
+                    <a href="listening.html" class="text-gray-600 hover:text-blue-600 transition-colors">Listening</a>
+                    <a href="quiz.html" class="text-gray-600 hover:text-blue-600 transition-colors">Quiz</a>
+                    <a href="chatbot.html" class="text-gray-600 hover:text-blue-600 transition-colors">AI Assistant</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <section class="bg-gradient-to-r from-green-600 to-blue-600 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center text-white">
+                <h1 class="text-4xl font-bold mb-4">Grammar Practice</h1>
+                <p class="text-xl text-green-100 mb-6">Master English grammar with interactive lessons and exercises</p>
+                <div class="flex justify-center items-center space-x-8 text-sm">
+                    <div class="flex items-center">
+                        <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full mr-2">📖</span>
+                        <span>Unit <span id="current-unit">1</span>: <span id="current-unit-title">Family Life</span></span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full mr-2">✏️</span>
+                        <span>Exercise <span id="current-exercise">1</span> of <span id="total-exercises">4</span></span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full mr-2">🎯</span>
+                        <span>Score: <span id="current-score">0</span>/<span id="total-questions">15</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- Grammar Rules Sidebar -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-xl p-6 border border-gray-200 sticky top-24">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Grammar Rules</h3>
+                    <div class="space-y-4" id="grammar-rules">
+                        <!-- Rules will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exercise Section -->
+            <div class="lg:col-span-3">
+                <!-- Lesson Content -->
+                <div class="bg-white rounded-xl p-8 border border-gray-200 mb-8" id="lesson-content">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6" id="lesson-title">Present Simple Tense</h2>
+                    <div class="prose max-w-none" id="lesson-text">
+                        <!-- Lesson content will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Exercise Section -->
+                <div class="bg-white rounded-xl p-8 border border-gray-200" id="exercise-section">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-semibold text-gray-800">Practice Exercise</h3>
+                        <div class="flex items-center space-x-4">
+                            <div class="text-sm text-gray-600">
+                                Question <span id="question-number">1</span> of <span id="total-questions-exercise">15</span>
+                            </div>
+                            <div class="w-32 bg-gray-200 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-green-500 to-blue-500 h-2 rounded-full transition-all duration-300" 
+                                     style="width: 0%" id="exercise-progress"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Question -->
+                    <div class="mb-8">
+                        <div class="text-lg font-medium text-gray-800 mb-4" id="question-text">
+                            Choose the correct form of the verb:
+                        </div>
+                        <div class="text-xl text-gray-700 mb-6" id="question-content">
+                            She ___ to school every day.
+                        </div>
+                    </div>
+
+                    <!-- Answer Options -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8" id="answer-options">
+                        <!-- Options will be populated by JavaScript -->
+                    </div>
+
+                    <!-- Feedback -->
+                    <div class="hidden bg-gray-50 rounded-lg p-4 mb-6" id="feedback-section">
+                        <div class="flex items-start space-x-3">
+                            <div class="text-2xl" id="feedback-icon">✅</div>
+                            <div>
+                                <div class="font-semibold text-gray-800 mb-2" id="feedback-title">Correct!</div>
+                                <div class="text-gray-700" id="feedback-explanation">Great job! You understand the present simple tense.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation -->
+                    <div class="flex justify-between items-center">
+                        <button onclick="previousQuestion()" 
+                                class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-lg font-medium transition-colors" 
+                                id="prev-question-btn">
+                            ← Previous
+                        </button>
+                        <div class="flex space-x-4">
+                            <button onclick="showHint()" 
+                                    class="bg-yellow-100 hover:bg-yellow-200 text-yellow-700 px-4 py-2 rounded-lg text-sm transition-colors" 
+                                    id="hint-btn">
+                                💡 Hint
+                            </button>
+                            <button onclick="checkAnswer()" 
+                                    class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors" 
+                                    id="check-answer-btn">
+                                Check Answer
+                            </button>
+                        </div>
+                        <button onclick="nextQuestion()" 
+                                class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors" 
+                                id="next-question-btn">
+                            Next →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Exercise Summary -->
+                <div class="hidden bg-white rounded-xl p-8 border border-gray-200" id="exercise-summary">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4" id="summary-icon">🎉</div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">Exercise Complete!</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-blue-600" id="correct-answers">12</div>
+                                <div class="text-gray-600">Correct</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-red-600" id="incorrect-answers">3</div>
+                                <div class="text-gray-600">Incorrect</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-green-600" id="accuracy-percentage">80%</div>
+                                <div class="text-gray-600">Accuracy</div>
+                            </div>
+                        </div>
+                        <div class="flex justify-center space-x-4">
+                            <button onclick="retryExercise()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                                Try Again
+                            </button>
+                            <button onclick="nextExercise()" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-medium transition-colors">
+                                Next Exercise
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="grammar.js"></script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Practice - Global Success 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Sans+Pro:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Source Sans Pro', sans-serif; }
+        .flashcard {
+            perspective: 1000px;
+            width: 100%;
+            height: 300px;
+        }
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .flashcard-front {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border: 2px solid #e5e7eb;
+        }
+        .flashcard-back {
+            background: linear-gradient(145deg, #3b82f6 0%, #1e40af 100%);
+            color: white;
+            transform: rotateY(180deg);
+        }
+        .pronunciation-btn {
+            transition: all 0.3s ease;
+        }
+        .pronunciation-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        .word-difficulty-easy { border-left: 4px solid #10b981; }
+        .word-difficulty-medium { border-left: 4px solid #f59e0b; }
+        .word-difficulty-hard { border-left: 4px solid #ef4444; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="text-2xl font-bold text-blue-800">📚 Global Success 10</div>
+                    <div class="hidden md:block text-sm text-gray-600">Vocabulary Practice</div>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <a href="index.html" class="text-gray-600 hover:text-blue-600 transition-colors">Dashboard</a>
+                    <a href="vocabulary.html" class="text-blue-600 font-medium">Vocabulary</a>
+                    <a href="grammar.html" class="text-gray-600 hover:text-blue-600 transition-colors">Grammar</a>
+                    <a href="reading.html" class="text-gray-600 hover:text-blue-600 transition-colors">Reading</a>
+                    <a href="listening.html" class="text-gray-600 hover:text-blue-600 transition-colors">Listening</a>
+                    <a href="quiz.html" class="text-gray-600 hover:text-blue-600 transition-colors">Quiz</a>
+                    <a href="chatbot.html" class="text-gray-600 hover:text-blue-600 transition-colors">AI Assistant</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <section class="bg-gradient-to-r from-blue-600 to-purple-600 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center text-white">
+                <h1 class="text-4xl font-bold mb-4">Vocabulary Practice</h1>
+                <p class="text-xl text-blue-100 mb-6">Master 200 essential words across 10 units with interactive flashcards</p>
+                <div class="flex justify-center items-center space-x-8 text-sm">
+                    <div class="flex items-center">
+                        <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full mr-2">📚</span>
+                        <span>Unit <span id="current-unit">1</span>: <span id="current-unit-title">Family Life</span></span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full mr-2">🎯</span>
+                        <span>Card <span id="current-card">1</span> of <span id="total-cards">20</span></span>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="bg-white bg-opacity-20 px-3 py-1 rounded-full mr-2">⭐</span>
+                        <span>Progress: <span id="overall-progress">0</span>%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Progress Bar -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-medium text-gray-700">Overall Progress</span>
+                <span class="text-sm text-gray-500" id="progress-text">0 / 20 cards</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="progress-bar bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full" style="width: 0%" id="progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Flashcard Section -->
+            <div class="lg:col-span-2">
+                <div class="flashcard mb-8" id="flashcard">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">
+                            <div class="text-6xl mb-6" id="word-icon">📖</div>
+                            <h2 class="text-4xl font-bold text-gray-800 mb-4" id="word-text">Click to start</h2>
+                            <div class="text-lg text-gray-600" id="word-type">Word Type</div>
+                            <div class="mt-6">
+                                <button onclick="speakWord()" class="pronunciation-btn bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-full inline-flex items-center space-x-2">
+                                    <span>🔊</span>
+                                    <span>Pronunciation</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flashcard-back">
+                            <div class="text-4xl mb-4" id="translation-icon">🇻🇳</div>
+                            <h3 class="text-2xl font-bold mb-4" id="vietnamese-translation">Vietnamese Translation</h3>
+                            <div class="text-lg mb-4" id="english-definition">English Definition</div>
+                            <div class="text-sm opacity-90" id="example-sentence">Example sentence here</div>
+                            <div class="mt-6">
+                                <button onclick="speakTranslation()" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-6 py-3 rounded-full inline-flex items-center space-x-2">
+                                    <span>🔊</span>
+                                    <span>Listen</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="flex justify-between items-center mb-8">
+                    <button onclick="previousCard()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-lg font-medium transition-colors" id="prev-btn">
+                        ← Previous
+                    </button>
+                    <div class="flex space-x-4">
+                        <button onclick="markAsDifficult()" class="bg-red-100 hover:bg-red-200 text-red-700 px-4 py-2 rounded-lg text-sm transition-colors" id="difficult-btn">
+                            🤔 Difficult
+                        </button>
+                        <button onclick="markAsLearned()" class="bg-green-100 hover:bg-green-200 text-green-700 px-4 py-2 rounded-lg text-sm transition-colors" id="learned-btn">
+                            ✅ Learned
+                        </button>
+                    </div>
+                    <button onclick="nextCard()" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg font-medium transition-colors" id="next-btn">
+                        Next →
+                    </button>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-white rounded-xl p-6 border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Quick Actions</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <button onclick="shuffleCards()" class="bg-purple-100 hover:bg-purple-200 text-purple-700 px-4 py-3 rounded-lg text-sm font-medium transition-colors">
+                            🔀 Shuffle
+                        </button>
+                        <button onclick="restartUnit()" class="bg-orange-100 hover:bg-orange-200 text-orange-700 px-4 py-3 rounded-lg text-sm font-medium transition-colors">
+                            🔄 Restart
+                        </button>
+                        <button onclick="toggleAutoPlay()" class="bg-blue-100 hover:bg-blue-200 text-blue-700 px-4 py-3 rounded-lg text-sm font-medium transition-colors" id="autoplay-btn">
+                            ▶️ Auto
+                        </button>
+                        <button onclick="openUnitSelector()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-3 rounded-lg text-sm font-medium transition-colors">
+                            📂 Units
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Unit Selector -->
+                <div class="bg-white rounded-xl p-6 border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Select Unit</h3>
+                    <div class="space-y-2" id="unit-list">
+                        <!-- Units will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Difficult Words -->
+                <div class="bg-white rounded-xl p-6 border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Difficult Words</h3>
+                    <div class="space-y-2 max-h-64 overflow-y-auto" id="difficult-words">
+                        <p class="text-gray-500 text-sm">No difficult words marked yet</p>
+                    </div>
+                </div>
+
+                <!-- Study Tips -->
+                <div class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl p-6 border border-blue-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">💡 Study Tips</h3>
+                    <div class="space-y-3 text-sm text-gray-700">
+                        <div class="flex items-start space-x-2">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>Click the flashcard to see the translation</span>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>Use the pronunciation button to hear the word</span>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>Mark difficult words for extra practice</span>
+                        </div>
+                        <div class="flex items-start space-x-2">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>Review marked words regularly</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Summary -->
+                <div class="bg-white rounded-xl p-6 border border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Today's Progress</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Cards Studied:</span>
+                            <span class="font-semibold" id="cards-studied-today">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Time Spent:</span>
+                            <span class="font-semibold" id="time-spent-today">0 min</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Accuracy:</span>
+                            <span class="font-semibold" id="accuracy-today">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unit Selector Modal -->
+    <div id="unit-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-8 max-w-2xl w-full mx-4 max-h-96 overflow-y-auto">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Select Learning Unit</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="unit-selector-grid">
+                <!-- Units will be populated by JavaScript -->
+            </div>
+            <button onclick="closeUnitModal()" class="mt-6 bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-3 rounded-lg font-medium transition-colors">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script src="vocabulary.js"></script>
+</body>
+</html>
